@@ -1,0 +1,14 @@
+services:
+  shield:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - shield-data:/service/.state
+    environment:
+      - SHIELD_SECRET
+      - UPSTREAM_URL
+      - UPSTREAM_API_KEY
+      - ALLOWED_MODEL
+volumes:
+  shield-data:

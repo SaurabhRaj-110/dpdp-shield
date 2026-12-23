@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'">
+<title>DPDP Shield · Privacy proxy</title><link rel="stylesheet" href="/assets/theme.css"><script src="/assets/app.js" defer></script>
+</head>
+<body>
+<header><div class="wide bar">
+<div class="brand"><svg aria-hidden="true" width="32" height="36" viewBox="0 0 32 36"><path d="M16 1 30 6v11q0 10-14 18Q2 27 2 17V6Z" fill="#62e5bd"/><path d="m9 17 5 5 9-10" fill="none" stroke="#112e33" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg> DPDP Shield</div>
+<nav><button data-page="play" class="selected">Playground</button><button data-page="consent">Consent &amp; erasure</button><button data-page="eval">Eval scorecard</button></nav>
+<div class="mode" id="mode">Connecting…</div>
+</div></header>
+<main class="wide">
+<div id="context">
+<label>User ID <input id="user" value="demo-user" autocomplete="off" maxlength="100"></label>
+<label>Purpose <select id="purpose"><option value="customer_support">Customer support</option><option value="kyc_intake">KYC intake</option><option value="billing_help">Billing help</option></select></label>
+<span id="status" class="pill">Checking consent</span><button class="secondary" id="quick">Grant consent</button>
+</div>
+<div id="alert" role="status" hidden></div>
+<section id="play">
+<div class="intro"><div><div class="kicker">Live proxy</div><h1>What reaches the model?</h1></div>
+<div id="samples"><button data-sample="0">Mixed KYC</button><button data-sample="1">Noisy digits</button><button data-sample="2">Hard negative</button></div></div>
+<div class="panel">
+<div class="split">
+<div><h2><span>01</span> Original message</h2>
+<textarea id="prompt" rows="6" maxlength="16000" spellcheck="false" aria-label="Original message"></textarea>
+<small>Use synthetic messages only. Edit the sample to try your own.</small></div>
+<div class="result"><h2><span>02</span> Outbound message</h2>
+<div id="masked" aria-live="polite"></div><small id="timing"></small></div>
+</div>
+<div class="actions"><label><input type="checkbox" id="restore"> Restore values in reply</label><button id="run" class="primary">Run proxy →</button></div>
+</div>
+<details id="details" class="panel"><summary>Model reply &amp; outbound JSON</summary><p id="reply"></p><pre id="payload"></pre></details>
+</section>
+<section id="consent" hidden>
+<div class="intro"><div><div class="kicker">User records</div><h1>Consent &amp; erasure</h1></div><button id="refresh">Refresh counts</button></div>
+<div class="panel split">
+<div><h2>Purpose permissions</h2><div id="grants"></div>
+<label><input type="checkbox" id="allow"> Allow reply restoration for this purpose</label>
+<div class="buttons"><button id="grant" class="primary">Grant or renew</button><button id="revoke">Revoke</button></div></div>
+<div><h2>Linked records</h2><div id="counts"></div>
+<p>Erasure removes all purposes for this user and unlinks audit entries. Aggregate counts remain.</p>
+<button class="danger" id="erase">Erase user data</button></div></div>
+<div id="receiptBox" class="panel pad" hidden><h2 id="verified"></h2><pre id="receipt"></pre></div>
+</section>
+<section id="eval" hidden>
+<div class="intro"><div><div class="kicker">Synthetic Hinglish benchmark</div><h1>Eval scorecard</h1></div>
+<label>Match <select id="match"><option value="span">Exact span</option><option value="value">Exact value</option><option value="containment">Containment</option></select></label></div>
+<p id="meta"></p>
+<div class="panel scroll"><table><thead><tr><th>PII class</th><th colspan="3">Naive regex</th><th colspan="3">DPDP Shield</th></tr><tr><th>Support</th><th>Precision</th><th>Recall</th><th>F1</th><th>Precision</th><th>Recall</th><th>F1</th></tr></thead><tbody id="scores"></tbody></table></div>
+<div class="panel scroll"><table><thead><tr><th>Measure</th><th>Naive regex</th><th>DPDP Shield</th></tr></thead><tbody id="rates"></tbody></table></div>
+<p id="assumptions"></p><a href="/v1/eval/latest">Open measured JSON ↗</a>
+</section>
+<footer><span>DPDP Shield · Local demo</span><a href="/docs">API reference ↗</a></footer>
+</main></body></html>

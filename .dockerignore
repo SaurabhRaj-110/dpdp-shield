@@ -1,0 +1,13 @@
+*
+!app/
+!app/**
+!eval/
+!eval/__init__.py
+!eval/generate_dataset.py
+!eval/results/
+!eval/results/latest.json
+!pyproject.toml
+**/__pycache__
+**/*.pyc
+eval/results/initial
+eval/results/errors.json

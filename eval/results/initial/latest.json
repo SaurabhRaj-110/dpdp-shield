@@ -1,0 +1,307 @@
+{
+  "seed": 74219,
+  "messages": 300,
+  "values": 346,
+  "slices": {
+    "mixed": 60,
+    "hard_negative": 60,
+    "single": 100,
+    "noisy": 80
+  },
+  "rounds": 5,
+  "assumptions": {
+    "input_usd_per_million": 0.15,
+    "compute_usd_per_second": 2.4e-05,
+    "bytes_per_token": 4
+  },
+  "baseline_regex": {
+    "span": {
+      "AADHAAR": {
+        "tp": 51,
+        "fp": 12,
+        "fn": 16,
+        "precision": 0.809524,
+        "recall": 0.761194,
+        "f1": 0.784615
+      },
+      "PAN": {
+        "tp": 53,
+        "fp": 6,
+        "fn": 16,
+        "precision": 0.898305,
+        "recall": 0.768116,
+        "f1": 0.828125
+      },
+      "PHONE": {
+        "tp": 20,
+        "fp": 31,
+        "fn": 55,
+        "precision": 0.392157,
+        "recall": 0.266667,
+        "f1": 0.31746
+      },
+      "UPI": {
+        "tp": 45,
+        "fp": 14,
+        "fn": 20,
+        "precision": 0.762712,
+        "recall": 0.692308,
+        "f1": 0.725806
+      },
+      "BANK": {
+        "tp": 54,
+        "fp": 26,
+        "fn": 16,
+        "precision": 0.675,
+        "recall": 0.771429,
+        "f1": 0.72
+      }
+    },
+    "value": {
+      "AADHAAR": {
+        "tp": 51,
+        "fp": 12,
+        "fn": 16,
+        "precision": 0.809524,
+        "recall": 0.761194,
+        "f1": 0.784615
+      },
+      "PAN": {
+        "tp": 53,
+        "fp": 6,
+        "fn": 16,
+        "precision": 0.898305,
+        "recall": 0.768116,
+        "f1": 0.828125
+      },
+      "PHONE": {
+        "tp": 20,
+        "fp": 31,
+        "fn": 55,
+        "precision": 0.392157,
+        "recall": 0.266667,
+        "f1": 0.31746
+      },
+      "UPI": {
+        "tp": 45,
+        "fp": 14,
+        "fn": 20,
+        "precision": 0.762712,
+        "recall": 0.692308,
+        "f1": 0.725806
+      },
+      "BANK": {
+        "tp": 54,
+        "fp": 26,
+        "fn": 16,
+        "precision": 0.675,
+        "recall": 0.771429,
+        "f1": 0.72
+      }
+    },
+    "containment": {
+      "AADHAAR": {
+        "tp": 51,
+        "fp": 12,
+        "fn": 16,
+        "precision": 0.809524,
+        "recall": 0.761194,
+        "f1": 0.784615
+      },
+      "PAN": {
+        "tp": 53,
+        "fp": 6,
+        "fn": 16,
+        "precision": 0.898305,
+        "recall": 0.768116,
+        "f1": 0.828125
+      },
+      "PHONE": {
+        "tp": 20,
+        "fp": 31,
+        "fn": 55,
+        "precision": 0.392157,
+        "recall": 0.266667,
+        "f1": 0.31746
+      },
+      "UPI": {
+        "tp": 53,
+        "fp": 6,
+        "fn": 12,
+        "precision": 0.898305,
+        "recall": 0.815385,
+        "f1": 0.854839
+      },
+      "BANK": {
+        "tp": 54,
+        "fp": 26,
+        "fn": 16,
+        "precision": 0.675,
+        "recall": 0.771429,
+        "f1": 0.72
+      }
+    },
+    "hard_negative_fp": 42,
+    "fpr": 0.7,
+    "leaks": 76,
+    "leak_rate": 0.219653,
+    "latency_ms": {
+      "p50": 0.013314,
+      "p95": 0.034563,
+      "p99": 0.105023
+    },
+    "mean_ms": 0.01775,
+    "tokens_before": 4098,
+    "tokens_after": 3784,
+    "delta_per_request": -1.046667,
+    "token_delta_per_1k": -1046.667,
+    "compute_usd_per_1k": 4.26e-07,
+    "cost_usd_per_1k": 0.001892426,
+    "cost_delta_usd_per_1k": -0.000156574
+  },
+  "dpdp_shield_hybrid": {
+    "span": {
+      "AADHAAR": {
+        "tp": 67,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "PAN": {
+        "tp": 69,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "PHONE": {
+        "tp": 75,
+        "fp": 6,
+        "fn": 0,
+        "precision": 0.925926,
+        "recall": 1.0,
+        "f1": 0.961538
+      },
+      "UPI": {
+        "tp": 64,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1.0,
+        "recall": 0.984615,
+        "f1": 0.992248
+      },
+      "BANK": {
+        "tp": 66,
+        "fp": 0,
+        "fn": 4,
+        "precision": 1.0,
+        "recall": 0.942857,
+        "f1": 0.970588
+      }
+    },
+    "value": {
+      "AADHAAR": {
+        "tp": 67,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "PAN": {
+        "tp": 69,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "PHONE": {
+        "tp": 75,
+        "fp": 6,
+        "fn": 0,
+        "precision": 0.925926,
+        "recall": 1.0,
+        "f1": 0.961538
+      },
+      "UPI": {
+        "tp": 64,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1.0,
+        "recall": 0.984615,
+        "f1": 0.992248
+      },
+      "BANK": {
+        "tp": 66,
+        "fp": 0,
+        "fn": 4,
+        "precision": 1.0,
+        "recall": 0.942857,
+        "f1": 0.970588
+      }
+    },
+    "containment": {
+      "AADHAAR": {
+        "tp": 67,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "PAN": {
+        "tp": 69,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "PHONE": {
+        "tp": 75,
+        "fp": 6,
+        "fn": 0,
+        "precision": 0.925926,
+        "recall": 1.0,
+        "f1": 0.961538
+      },
+      "UPI": {
+        "tp": 64,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1.0,
+        "recall": 0.984615,
+        "f1": 0.992248
+      },
+      "BANK": {
+        "tp": 66,
+        "fp": 0,
+        "fn": 4,
+        "precision": 1.0,
+        "recall": 0.942857,
+        "f1": 0.970588
+      }
+    },
+    "hard_negative_fp": 6,
+    "fpr": 0.1,
+    "leaks": 5,
+    "leak_rate": 0.014451,
+    "latency_ms": {
+      "p50": 0.060058,
+      "p95": 0.175337,
+      "p99": 0.326024
+    },
+    "mean_ms": 0.082619,
+    "tokens_before": 4098,
+    "tokens_after": 3461,
+    "delta_per_request": -2.123333,
+    "token_delta_per_1k": -2123.333,
+    "compute_usd_per_1k": 1.983e-06,
+    "cost_usd_per_1k": 0.001732483,
+    "cost_delta_usd_per_1k": -0.000316517
+  }
+}
