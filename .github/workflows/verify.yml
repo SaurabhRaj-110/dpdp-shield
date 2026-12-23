@@ -1,0 +1,27 @@
+name: Verify DPDP Shield
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run lint and test suite
+        run: make lint test
+      - name: Build and start local mock container
+        run: docker compose up -d --build --wait --wait-timeout 100
+      - name: Exercise consent, masking, erasure and scorecard over HTTP
+        run: .venv/bin/python scripts/smoke.py
+      - name: Remove isolated test containers and volumes
+        if: always()
+        run: docker compose down --volumes
