@@ -45,7 +45,17 @@ def metrics(data: dict) -> str:
 
 def timing(data: dict) -> str:
     rates = data["assumptions"]
-    lines = ["| Measurement | Naive regex | DPDP Shield |", "|---|---:|---:|"]
+    shield = data["dpdp_shield_hybrid"]
+    lines = [
+        f"With the local mock, 95% of Shield requests finished within **{shield['proxy_ms']['p95']:.2f} ms**. "
+        f"Estimated input change per 1,000 requests was **{shield['token_delta_per_1k']:+,.0f} tokens**.",
+        "",
+        "<details>",
+        "<summary>Compare latency, token counts and estimated costs</summary>",
+        "",
+        "| Measurement | Naive regex | DPDP Shield |",
+        "|---|---:|---:|",
+    ]
     runs = [data[k] for k in ("baseline_regex", "dpdp_shield_hybrid")]
     for label, key in [("Masking", "latency_ms"), ("Local proxy", "proxy_ms")]:
         lines.append(
@@ -66,9 +76,15 @@ def timing(data: dict) -> str:
         lines.append("| " + label + " | " + " | ".join(format(d[key], fmt) for d in runs) + " |")
     lines += [
         "",
-        f"Masking uses {data['rounds']} warm passes. The proxy uses {data['proxy_rounds']} further passes through the in-process HTTP test client, consent check, detector, SQLite transaction and mock spy. Percentiles use inclusive interpolation. Timings vary with the host and database. They exclude external network and inference time.",
+        f"**Timing.** {data['rounds']} warm masking passes and {data['proxy_rounds']} full proxy passes "
+        "include local processing only. The proxy test covers consent, masking, SQLite and a mock upstream.",
         "",
-        f"These are illustrative rates. Round each message up to one token per {rates['bytes_per_token']} UTF-8 bytes, apply USD {rates['input_usd_per_million']} per million input tokens, and charge USD {rates['compute_usd_per_second']:.6f} per second of mean proxy wall time. Scale both to 1,000 calls. The change compares that total with unmasked input alone. The audit row uses detector time as an early compute estimate. Excludes output tokens, chat framing, idle capacity and storage. The local mock incurs no API charges.",
+        f"**Cost model.** Round each message up to one token per {rates['bytes_per_token']} UTF-8 bytes. "
+        f"Assume USD {rates['input_usd_per_million']} per million input tokens and "
+        f"USD {rates['compute_usd_per_second']:.6f} per second of mean proxy time. "
+        "The baseline for cost changes is raw input alone. The mock incurs no API fees.",
+        "",
+        "</details>",
     ]
     return "\n".join(lines)
 

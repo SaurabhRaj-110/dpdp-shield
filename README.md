@@ -114,21 +114,31 @@ Each algorithm sees the same messages through the actual proxy. A spy captures t
 
 Exact span requires matching class and both offsets. Exact value requires matching class and raw substring. Containment requires the predicted interval to cover the entire label with the correct class. Matches are one-to-one. Precision divides true positives by predictions, recall by labels and F1 is their harmonic mean. Zero denominators score zero. [Full report](eval/results/latest.json) · [Exact-span errors](eval/results/errors.json). Error exports deliberately include synthetic text and must never receive production inputs.
 
-## 4. Design decisions and next improvements
+## 4. Design choices
 
-Deterministic validators keep the demo offline and make each match inspectable. The PAN check uses the entity character, Aadhaar-format candidates use Verhoeff, and bank account numbers require context. A checksum cannot establish identity. The UPI heuristic considers provider handles, nearby payment language and dotted email domains. Every new context rule can trade precision for recall.
+| Decision | Why it matters |
+|---|---|
+| Local rules and checksums | Each match is explainable. A valid format alone cannot prove identity. |
+| Consent before dispatch | Missing consent, a purpose mismatch or a detector timeout blocks the request. |
+| Request-scoped placeholders | Repeated values share a token. Restoration requires consent and an explicit request. |
 
-The detector keeps a small bounded thread pool. A missed deadline blocks dispatch. A timed-out worker can continue until its Python function returns. Mappings are cleared on completion or expiry. Python cannot promise physical memory zeroization. The HTTP handoff and the local database commit are separate operations. A network error or failed final commit can leave delivery uncertain.
+<details>
+<summary>Three next improvements</summary>
 
-### Three next improvements
+1. Test local named entity recognition on independently labeled Hinglish conversations.
+2. Authenticate tenants and coordinate erasure across replicas, caches and backups.
+3. Manage signing and identity keys separately, with rotation and migration support.
 
-1. Evaluate the optional local NER interface on an independently labeled, consented holdout with dialect and formatting variation. Compare it against the rules before enabling it.
-2. Add authenticated tenant isolation, bounded distributed leases, and erasure coordination across replicas, caches and backups. Load-test concurrent revocation.
-3. Move signing and identity keys to separately managed KMS keys with audited rotation, key versioning and a migration plan for existing records.
+</details>
 
 ## 5. Cost and speed
 
 <!-- timing -->
+
+With the local mock, 95% of Shield requests finished within **17.94 ms**. Estimated input change per 1,000 requests was **-2,210 tokens**.
+
+<details>
+<summary>Compare latency, token counts and estimated costs</summary>
 
 | Measurement | Naive regex | DPDP Shield |
 |---|---:|---:|
@@ -143,33 +153,43 @@ The detector keeps a small bounded thread pool. A missed deadline blocks dispatc
 | Input + compute USD per 1,000 | 0.002216168 | 0.001993416 |
 | Change vs. raw input USD per 1,000 | +0.000167168 | -0.000055584 |
 
-Masking uses 5 warm passes. The proxy uses 2 further passes through the in-process HTTP test client, consent check, detector, SQLite transaction and mock spy. Percentiles use inclusive interpolation. Timings vary with the host and database. They exclude external network and inference time.
+**Timing.** 5 warm masking passes and 2 full proxy passes include local processing only. The proxy test covers consent, masking, SQLite and a mock upstream.
 
-These are illustrative rates. Round each message up to one token per 4 UTF-8 bytes, apply USD 0.15 per million input tokens, and charge USD 0.000024 per second of mean proxy wall time. Scale both to 1,000 calls. The change compares that total with unmasked input alone. The audit row uses detector time as an early compute estimate. Excludes output tokens, chat framing, idle capacity and storage. The local mock incurs no API charges.
+**Cost model.** Round each message up to one token per 4 UTF-8 bytes. Assume USD 0.15 per million input tokens and USD 0.000024 per second of mean proxy time. The baseline for cost changes is raw input alone. The mock incurs no API fees.
+
+</details>
 
 <!-- /timing -->
 
 ## 6. Limits and verification
 
-This is a DPDP-aligned engineering demonstration. Legal compliance depends on the deployment, purposes, notices, processing agreements and operating procedures. Restrict the control routes to authenticated, authorized operators before any shared deployment. The local user header is a trust assumption.
+**Use synthetic data on localhost.** The demo trusts the user ID header. Authenticate callers and restrict consent and erasure routes before sharing a deployment.
 
-| Must never do | Enforcement and evidence |
+- **Detection** can miss unfamiliar formats and values split across messages. Names, ordinary email, images and documents are outside scope.
+- **Erasure** verifies local database records. A signed receipt cannot prove deletion from backups, browsers or external services.
+
+<details>
+<summary>What the tests verify</summary>
+
+| Check | Evidence |
 |---|---|
-| Send a chat without scoped consent, or continue after detection fails | `app/api/proxy.py` checks the registry and deadline before dispatch. `tests/test_core.py` checks missing consent, wrong purpose, revocation, crashes and timeouts. |
-| Forward original detected spans or copy client credentials | The proxy builds a restricted text payload. `tests/test_core.py` inspects the spy and `tests/test_http.py` checks a loopback HTTP server. |
-| Store raw prompts, responses, identifiers or mappings in application logs or tables | The launcher disables access logs, handlers return fixed errors, and the audit uses HMAC user references and class counts. `tests/test_storage.py` inspects captured logs and table data. Configure any external gateways separately. |
-| Restore values without both permissions or after expiry | The request map reserves existing placeholder strings. Scope, collision and expiry checks live in `tests/test_core.py`. |
-| Report successful erasure with linked rows still present | `app/services/erasure_service.py` verifies each store before commit. `tests/test_storage.py` injects failure, checks rollback, races an active request and alters a receipt. |
-| Use real fixtures or invented scores | `eval/generate_dataset.py` constructs seeded synthetic inputs. `tests/test_eval.py` checks generation and matching. The UI and README use the measured report. |
+| Consent, timeouts and restoration expiry | [Core tests](tests/test_core.py) |
+| Masked payloads and credential isolation | [Boundary tests](tests/test_boundary.py) · [HTTP tests](tests/test_http.py) |
+| Log privacy, erasure rollback and receipt integrity | [Storage tests](tests/test_storage.py) |
+| Reproducible data and report consistency | [Evaluation tests](tests/test_eval.py) |
 
-**Boundaries.** Detection can miss unfamiliar formats, deliberately misleading labels, adjacent identifiers or values split across messages. Ordinary email, names, addresses, images and documents fall outside this detector. A successful request can still carry unrecognized personal information. The demo UI displays the original in the current browser session.
+A timed-out worker may finish in the background. Clearing a mapping does not guarantee physical memory zeroization. If a network call or database commit fails, delivery may be uncertain.
 
-Erasure verifies zero linked rows through live application queries. Audit records retain operational metadata with a null user reference. The receipt signature authenticates what this service recorded. It cannot establish deletion from backups, database journals, remote providers, browsers or third-party logs. No permanent user tombstone is retained. An unknown user and a previously erased user both return `already_erased: true` when there are no linked records. New attempts create new audit rows.
+Erasure removes user links but retains audit metadata. An unknown user and a previously erased user both return `already_erased: true` when no linked records remain. New requests create new audit rows.
+
+</details>
 
 ### 60-second demo
 
-1. **0–10 s** — In **Playground**, choose **Mixed KYC** for a fresh demo user and click **Run proxy**. Observe the consent block.
-2. **10–25 s** — Click **Grant consent**, run again and compare the original with the highlighted outbound message. Expand **Model reply & outbound JSON**.
-3. **25–35 s** — Switch to **KYC intake** and run again to see purpose blocking. Switch back to **Customer support**.
-4. **35–50 s** — Open **Consent & erasure**. Review counts, revoke, then erase and confirm. Inspect the verified receipt. Erase again to see the idempotent result.
-5. **50–60 s** — Open **Eval scorecard**. Compare regex and Shield, switch matching modes, and inspect the full-value leak and latency rows.
+| Time | Try it | Look for |
+|---|---|---|
+| 0–10 s | Run **Mixed KYC** with a fresh user | Consent block |
+| 10–25 s | Grant consent and run again | Highlighted placeholders in the outbound message |
+| 25–35 s | Switch to **KYC intake** and retry | Purpose mismatch |
+| 35–50 s | Return to **Customer support**, revoke consent and erase twice | Verified receipt, then an already-erased result |
+| 50–60 s | Open **Eval scorecard** | Leak rates and latency for both detectors |
